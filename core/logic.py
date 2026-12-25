@@ -29,8 +29,8 @@ _USER_STATES: dict[str, dict] = {}
 _FIELD_LABELS = {
     "full_name": "ФИО",
     "max_link": "ссылку в MAX",
-    "department": "кафедру / предмет",
-    "note": "примечание",
+    "department": "кафедру",
+    "note": "предметы",
     "aliases": "синонимы для поиска",
 }
 
@@ -104,10 +104,10 @@ def _format_teacher(t: Teacher) -> str:
         f"🆔 ID: {t.id}",
     ]
     if t.department:
-        lines.append(f"🏛 Кафедра / предмет: {t.department}")
+        lines.append(f"🏛 Кафедра: {t.department}")
     lines.append(f"🔗 MAX: {t.max_link}")
     if t.note:
-        lines.append(f"📝 Примечание: {t.note}")
+        lines.append(f"📚 Предметы: {t.note}")
     return "\n".join(lines)
 
 
@@ -124,14 +124,14 @@ def _add_step_prompt(step: str) -> BotResponse:
         )
     if step == "department":
         return BotResponse(
-            text="Шаг 3/4. Введи кафедру или предмет (или нажми «Пропустить»):",
+            text="Шаг 3/4. Введи кафедру (или нажми «Пропустить»):",
             buttons=[
                 [Button(text="⏭ Пропустить", callback_data="admin_skip")],
                 [Button(text="❌ Отмена", callback_data="admin_cancel")],
             ],
         )
     return BotResponse(
-        text="Шаг 4/4. Введи примечание (кабинет, часы приёма и т.д.) или нажми «Пропустить»:",
+        text="Шаг 4/4. Введи предметы (или нажми «Пропустить»):",
         buttons=[
             [Button(text="⏭ Пропустить", callback_data="admin_skip")],
             [Button(text="❌ Отмена", callback_data="admin_cancel")],
@@ -370,7 +370,7 @@ def handle_callback(data: str, user_name: str, user_id: int | str = "") -> BotRe
                         ],
                         [
                             Button(text="🏛 Кафедра", callback_data=f"admin_edit_field:{teacher.id}:department"),
-                            Button(text="📝 Примечание", callback_data=f"admin_edit_field:{teacher.id}:note"),
+                            Button(text="📚 Предметы", callback_data=f"admin_edit_field:{teacher.id}:note"),
                         ],
                         [Button(text="🏷 Синонимы поиска", callback_data=f"admin_edit_field:{teacher.id}:aliases")],
                         [Button(text="⬅️ К карточке", callback_data=f"teacher:{teacher.id}")],
@@ -474,7 +474,7 @@ def handle_add(args_text: str, user_id: int | str = "") -> BotResponse:
         return BotResponse(
             text=(
                 "Неверный формат. Используй:\n"
-                "/add ФИО | ссылка_на_MAX | кафедра | примечание\n\n"
+                "/add ФИО | ссылка_на_MAX | кафедра | предметы\n\n"
                 "Или нажми «➕ Добавить преподавателя» в /admin — там по шагам."
             ),
             buttons=[[Button(text="🛠 Админ-панель", callback_data="admin_menu")]],

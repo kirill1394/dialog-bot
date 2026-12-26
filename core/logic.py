@@ -98,17 +98,30 @@ def _access_denied(user_id: int | str) -> BotResponse:
     )
 
 
-def _format_teacher(t: Teacher) -> str:
+def _format_message_template(t: Teacher) -> str:
+    full_name = t.full_name.strip()
+    return (
+        "📝 Шаблон сообщения:\n"
+        f"Здравствуйте, {full_name}, пишу вам по поводу (написать свою причину).\n\n"
+        "С уважением, студент группы (написать группу), (своё ФИО)"
+    )
+
+
+def _format_teacher(t: Teacher, include_template: bool = True) -> str:
     lines = [
         f"👤 {t.full_name}",
         f"🆔 ID: {t.id}",
     ]
-    if t.department:
-        lines.append(f"🏛 Кафедра: {t.department}")
+    department = t.department.strip()
+    if department:
+        lines.append(f"🏛 Кафедра: {department}")
     lines.append(f"🔗 MAX: {t.max_link}")
     if t.note:
         lines.append(f"📚 Предметы: {t.note}")
-    return "\n".join(lines)
+    text = "\n".join(lines)
+    if include_template:
+        text = f"{text}\n\n{_format_message_template(t)}"
+    return text
 
 
 def _add_step_prompt(step: str) -> BotResponse:
@@ -362,7 +375,7 @@ def handle_callback(data: str, user_name: str, user_id: int | str = "") -> BotRe
                     else ""
                 )
                 return BotResponse(
-                    text=f"✏️ Что изменить?\n\n{_format_teacher(teacher)}{alias_line}",
+                    text=f"✏️ Что изменить?\n\n{_format_teacher(teacher, include_template=False)}{alias_line}",
                     buttons=[
                         [
                             Button(text="👤 ФИО", callback_data=f"admin_edit_field:{teacher.id}:full_name"),
@@ -417,7 +430,7 @@ def handle_callback(data: str, user_name: str, user_id: int | str = "") -> BotRe
             teacher = get_teacher(int(raw_id))
             if teacher:
                 return BotResponse(
-                    text=f"🗑 Точно удалить преподавателя?\n\n{_format_teacher(teacher)}",
+                    text=f"🗑 Точно удалить преподавателя?\n\n{_format_teacher(teacher, include_template=False)}",
                     buttons=[
                         [Button(text="✅ Да, удалить", callback_data=f"admin_del_yes:{teacher.id}")],
                         [Button(text="❌ Отмена", callback_data=f"teacher:{teacher.id}")],
